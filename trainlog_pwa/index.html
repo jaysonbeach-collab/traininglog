@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <title>TrainLog</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">TL</div>
+      <div>
+        <div class="title">TrainLog</div>
+        <div class="subtitle" id="subtitle">5-Day Strength + Aesthetics</div>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="today">Today</button>
+      <button class="tab" data-tab="program">Program</button>
+      <button class="tab" data-tab="progress">Progress</button>
+      <button class="tab" data-tab="settings">Settings</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="view-today" class="view">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="h1" id="today-title">Today</div>
+            <div class="muted" id="today-meta"></div>
+          </div>
+          <button class="primary" id="start-workout">Start</button>
+        </div>
+        <div class="row">
+          <div class="pill" id="meso-pill"></div>
+          <div class="pill" id="rir-pill"></div>
+          <div class="pill" id="deload-pill"></div>
+        </div>
+      </div>
+
+      <div class="card" id="workout-player" style="display:none;">
+        <div class="card-head">
+          <div>
+            <div class="h1" id="workout-name"></div>
+            <div class="muted" id="workout-desc"></div>
+          </div>
+          <button class="ghost" id="finish-workout">Finish</button>
+        </div>
+
+        <div id="exercise-list"></div>
+
+        <div class="row space">
+          <button class="ghost" id="rest-timer">Rest: Off</button>
+          <button class="primary" id="save-session">Save Session</button>
+        </div>
+
+        <div class="muted small" id="save-hint"></div>
+      </div>
+    </section>
+
+    <section id="view-program" class="view" style="display:none;">
+      <div class="card">
+        <div class="h1">Program</div>
+        <div class="muted">5 training days. 4 build weeks + 1 deload. Progression is reps-first, then small weight increases.</div>
+        <div class="divider"></div>
+        <div id="program-days"></div>
+      </div>
+    </section>
+
+    <section id="view-progress" class="view" style="display:none;">
+      <div class="card">
+        <div class="h1">Progress</div>
+        <div class="muted">Log bodyweight and sessions. Charts are simple and local to your phone.</div>
+        <div class="divider"></div>
+
+        <div class="grid2">
+          <div class="card inner">
+            <div class="h2">Bodyweight</div>
+            <div class="row">
+              <input class="input" id="bw-input" type="number" step="0.1" placeholder="205.0" />
+              <button class="primary" id="bw-add">Add</button>
+            </div>
+            <div class="muted small" id="bw-status"></div>
+            <canvas id="bw-chart" width="600" height="240"></canvas>
+          </div>
+
+          <div class="card inner">
+            <div class="h2">Weekly Sets (last 4 weeks)</div>
+            <div class="muted small">Counts completed working sets per muscle group.</div>
+            <canvas id="vol-chart" width="600" height="240"></canvas>
+          </div>
+        </div>
+
+        <div class="card inner">
+          <div class="h2">Recent Sessions</div>
+          <div id="sessions-list" class="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-settings" class="view" style="display:none;">
+      <div class="card">
+        <div class="h1">Settings</div>
+        <div class="divider"></div>
+
+        <div class="grid2">
+          <div>
+            <label class="label">Mesocycle start date</label>
+            <input class="input" id="meso-start" type="date" />
+            <div class="muted small">The app uses this to determine Week 1-5 and the deload week.</div>
+          </div>
+          <div>
+            <label class="label">Target effort</label>
+            <select class="input" id="target-rir">
+              <option value="2">2 RIR (default)</option>
+              <option value="3">3 RIR (easier)</option>
+              <option value="1">1 RIR (harder)</option>
+            </select>
+            <div class="muted small">RIR = reps left in the tank.</div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="grid2">
+          <div>
+            <label class="label">Units</label>
+            <select class="input" id="units">
+              <option value="lb">Pounds (lb)</option>
+              <option value="kg">Kilograms (kg)</option>
+            </select>
+          </div>
+          <div>
+            <label class="label">Rest timer</label>
+            <select class="input" id="rest-seconds">
+              <option value="0">Off</option>
+              <option value="60">60 sec</option>
+              <option value="90">90 sec</option>
+              <option value="120">120 sec</option>
+              <option value="180">180 sec</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="row space">
+          <button class="ghost" id="export-data">Export</button>
+          <label class="ghost file">
+            Import
+            <input id="import-file" type="file" accept="application/json" />
+          </label>
+          <button class="danger" id="reset-data">Reset</button>
+        </div>
+
+        <div class="muted small" id="settings-status"></div>
+      </div>
+    </section>
+
+    <footer class="footer muted small">
+      Works offline. Data stays on your phone unless you export it.
+    </footer>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
