@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TrainLog 2" />
+  <title>TrainLog v2</title>
+  <meta name="claude:search" content="A phone-first workout logging app for a 5-day home-gym hypertrophy and strength plan. You check in on recovery, follow today's workout with suggested loads, reps and reps-in-reserve, tap to complete sets, and track bodyweight trends and strength over a 5-week mesocycle with a deload. Dark, card-based interface with large touch controls, similar to a training log or lifting tracker." />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">TL</div>
+      <div>
+        <div class="title">TrainLog</div>
+        <div class="subtitle" id="subtitle">5-Day Home Hypertrophy + Strength</div>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="today">Today</button>
+      <button class="tab" data-tab="program">Program</button>
+      <button class="tab" data-tab="progress">Progress</button>
+      <button class="tab" data-tab="settings">Settings</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- TODAY -->
+    <section id="view-today" class="view">
+      <div class="card notice" id="disclaimer-card" style="display:none;">
+        <div class="small" id="disclaimer-text"></div>
+        <button class="ghost" id="disclaimer-ok">Got it</button>
+      </div>
+
+      <div id="today-intro">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="h1" id="today-title">Today</div>
+              <div class="muted" id="today-meta"></div>
+            </div>
+            <button class="primary big" id="start-workout">Start</button>
+          </div>
+          <div class="row pills">
+            <div class="pill" id="meso-pill"></div>
+            <div class="pill" id="rir-pill"></div>
+            <div class="pill" id="deload-pill"></div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <label class="label inline" for="day-picker">Train</label>
+            <select class="input" id="day-picker"></select>
+          </div>
+          <div class="muted small" id="today-cardio" style="margin-top:8px"></div>
+        </div>
+
+        <div class="card" id="checkin-card">
+          <div class="h2">Recovery check-in <span class="muted small">(optional, 10 seconds)</span></div>
+          <div id="checkin-rows"></div>
+          <div id="checkin-advice" class="advice" style="display:none;"></div>
+          <div class="row" style="margin-top:10px">
+            <span class="label inline">Today's volume</span>
+            <div class="seg" id="modifier-seg">
+              <button data-mod="proceed" class="on">As planned</button>
+              <button data-mod="hold">Hold</button>
+              <button data-mod="reduce">Reduce</button>
+              <button data-mod="deload">Deload</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="daily-card">
+          <div class="h2">Daily log</div>
+          <div class="row">
+            <input class="input grow" id="bw-quick" type="number" inputmode="decimal" step="0.1" placeholder="Morning weight" />
+            <button class="primary" id="bw-quick-add">Log weight</button>
+          </div>
+          <div class="muted small" id="bw-quick-status"></div>
+          <div class="row" style="margin-top:10px">
+            <button class="toggle" id="nut-cal">Calories on target</button>
+            <button class="toggle" id="nut-pro">Protein on target</button>
+          </div>
+          <div class="muted small" id="nut-targets"></div>
+        </div>
+
+        <div class="card" id="last-summary" style="display:none;"></div>
+      </div>
+
+      <div class="card" id="workout-player" style="display:none;">
+        <div class="card-head">
+          <div>
+            <div class="h1" id="workout-name"></div>
+            <div class="muted small" id="workout-desc"></div>
+          </div>
+          <button class="ghost" id="cancel-workout">Cancel</button>
+        </div>
+        <div id="pain-banner" class="advice warn" style="display:none;"></div>
+        <div id="exercise-list"></div>
+        <div class="exercise" id="cardio-block"></div>
+        <label class="label">Session notes</label>
+        <textarea class="input" id="session-notes" rows="2" placeholder="Anything worth remembering"></textarea>
+        <div class="row space" style="margin-top:12px">
+          <div class="muted small" id="progress-count"></div>
+          <button class="primary big" id="save-session">Finish &amp; Save</button>
+        </div>
+        <div class="muted small" id="save-hint"></div>
+      </div>
+
+      <div class="card" id="session-view" style="display:none;"></div>
+    </section>
+
+    <!-- PROGRAM -->
+    <section id="view-program" class="view" style="display:none;">
+      <div class="card">
+        <div class="h1" id="program-name">Program</div>
+        <div class="muted small" id="program-desc"></div>
+        <div class="divider"></div>
+        <div class="h2">Mesocycle</div>
+        <div class="meso-strip" id="meso-strip"></div>
+        <ul class="muted small guide" id="week-guide"></ul>
+        <div class="row">
+          <button class="ghost" id="force-deload">Start deload now</button>
+          <button class="ghost" id="new-meso">Start new mesocycle</button>
+        </div>
+        <div class="muted small" id="meso-status"></div>
+      </div>
+      <div id="equip-warning" class="card advice warn" style="display:none;"></div>
+      <div id="program-days"></div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section id="view-progress" class="view" style="display:none;">
+      <div class="card">
+        <div class="h1">This week</div>
+        <div id="week-summary" class="stats"></div>
+      </div>
+
+      <div class="card">
+        <div class="h2">Bodyweight (7-day average)</div>
+        <div class="row">
+          <input class="input grow" id="bw-input" type="number" inputmode="decimal" step="0.1" placeholder="Weight" />
+          <input class="input" id="waist-input" type="number" inputmode="decimal" step="0.1" placeholder="Waist (in)" style="max-width:120px" />
+          <button class="primary" id="bw-add">Add</button>
+        </div>
+        <div class="muted small" id="bw-status"></div>
+        <canvas id="bw-chart" class="chart"></canvas>
+        <div class="advice" id="bw-trend"></div>
+      </div>
+
+      <div class="card">
+        <div class="h2">Strength trend (estimated 1-rep max)</div>
+        <select class="input" id="lift-select"></select>
+        <canvas id="lift-chart" class="chart"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="h2">Sets per muscle this week</div>
+        <div class="muted small" id="volume-note"></div>
+        <div id="volume-bars"></div>
+      </div>
+
+      <div class="card">
+        <div class="h2">Recent sessions</div>
+        <div id="sessions-list" class="list"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view" style="display:none;">
+      <div class="card">
+        <div class="h1">Profile</div>
+        <div class="grid2" id="profile-form"></div>
+        <label class="label">Muscle priorities</label>
+        <div class="chips" id="priority-chips"></div>
+        <label class="label">Injuries / limitations</label>
+        <textarea class="input" id="pf-injuries" rows="2"></textarea>
+        <div class="muted small" id="disliked-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="h1">Equipment</div>
+        <div class="muted small">The program and substitutions only use what's listed here.</div>
+        <div class="grid2" id="equipment-form"></div>
+      </div>
+
+      <div class="card">
+        <div class="h1">App</div>
+        <div class="grid2">
+          <div>
+            <label class="label">Units</label>
+            <select class="input" id="units"><option value="lb">Pounds (lb)</option><option value="kg">Kilograms (kg)</option></select>
+          </div>
+          <div>
+            <label class="label">Rest timer</label>
+            <select class="input" id="auto-rest"><option value="1">Start automatically after each set</option><option value="0">Off</option></select>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="row">
+          <button class="ghost" id="export-data">Export backup</button>
+          <button class="ghost" id="copy-data">Copy backup</button>
+          <button class="ghost" id="paste-import">Paste backup</button>
+          <label class="ghost file">Import backup<input id="import-file" type="file" accept="application/json" /></label>
+          <button class="danger" id="reset-data">Reset all data</button>
+        </div>
+        <div class="muted small" id="settings-status"></div>
+      </div>
+
+      <div class="card">
+        <div class="h2">About</div>
+        <div class="muted small" id="about-text"></div>
+      </div>
+    </section>
+
+    <footer class="footer muted small">Works offline. Data stays on this device unless you export it.</footer>
+  </main>
+
+  <div class="rest-bar" id="rest-bar" style="display:none;">
+    <span id="rest-label">Rest</span>
+    <strong id="rest-time">0:00</strong>
+    <button class="ghost" id="rest-plus">+30s</button>
+    <button class="ghost" id="rest-skip">Skip</button>
+  </div>
+
+  <div class="modal" id="modal" style="display:none;">
+    <div class="modal-card">
+      <div class="card-head">
+        <div class="h1" id="modal-title"></div>
+        <button class="ghost" id="modal-close">Close</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="confirm" style="display:none;">
+    <div class="modal-card">
+      <div id="confirm-msg" style="margin-bottom:14px"></div>
+      <div class="row space"><button class="ghost" id="confirm-cancel">Cancel</button><button class="danger" id="confirm-ok">OK</button></div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
